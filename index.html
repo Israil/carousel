@@ -1,0 +1,677 @@
+<div id="rise-coverflow"></div>
+
+<style>
+
+ /* =========
+
+    Floating Cards Carousel
+
+    ========= */
+
+ .rcf{
+
+   --bg: transparent;
+
+   --card: #ffffff;
+
+   --border: rgba(0,0,0,.10);
+
+   --shadow: rgba(0,0,0,.10);
+
+   --text: rgba(0,0,0,.88);
+
+   --muted: rgba(0,0,0,.55);
+
+   --accent: #25bb64;
+
+   --radius: 16px;
+
+   --pad: 22px;
+
+   --cardW: 360px;
+
+   --cardH: 260px;
+
+   --gap: 18px;
+
+   --scaleSide: .88;
+
+   --fadeSide: .55;
+
+   --chev: rgba(0,0,0,.45);
+
+   --chevHover: rgba(0,0,0,.70);
+
+   max-width: 980px;
+
+   margin: 0 auto;
+
+   padding: 8px 0;
+
+   color: var(--text);
+
+   font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+
+ }
+
+ 
+
+ .rcf .stage{
+
+   background: transparent;
+
+   border: 0;
+
+   box-shadow: none;
+
+   border-radius: 0;
+
+   padding: 0;
+
+ }
+
+ .rcf .viewport{
+
+   position: relative;
+
+   overflow: hidden;
+
+   border-radius: 0;
+
+ }
+
+ /* Scroll container */
+
+ .rcf .rail{
+
+   display: flex;
+
+   gap: var(--gap);
+
+   align-items: center;
+
+   overflow-x: auto;
+
+   scroll-snap-type: x mandatory;
+
+   scroll-behavior: smooth;
+
+   -webkit-overflow-scrolling: touch;
+
+   scrollbar-width: none;
+
+   outline: none;
+
+   padding: 14px 0;
+
+ }
+
+ .rcf .rail::-webkit-scrollbar{ display:none; }
+
+ /* Edge spacers */
+
+ .rcf .spacer{
+
+   flex: 0 0 calc(50% - (var(--cardW) / 2));
+
+ }
+
+ /* Cards */
+
+ .rcf .card{
+
+   width: var(--cardW);
+
+   height: var(--cardH);
+
+   flex: 0 0 auto;
+
+   scroll-snap-align: center;
+
+   background: var(--card);
+
+   border: 1px solid rgba(0,0,0,.08);
+
+   border-radius: var(--radius);
+
+   box-shadow: 0 18px 30px rgba(0,0,0,.10); /* floating feel */
+
+   padding: var(--pad);
+
+   display: grid;
+
+   grid-template-rows: auto auto 1fr;
+
+   gap: 12px;
+
+   transform: scale(var(--scaleSide));
+
+   opacity: var(--fadeSide);
+
+   transition: transform .20s ease, opacity .20s ease, box-shadow .20s ease;
+
+   user-select: none;
+
+ }
+
+ .rcf .card.active{
+
+   transform: scale(1);
+
+   opacity: 1;
+
+   box-shadow: 0 24px 44px rgba(0,0,0,.14);
+
+ }
+
+ /* Image area */
+
+ .rcf .imgWrap{
+
+   width: 100%;
+
+   height: 120px;
+
+   border-radius: 14px;
+
+   overflow: hidden;
+
+   border: 1px solid rgba(0,0,0,.08);
+
+   background: rgba(0,0,0,.03);
+
+ }
+
+ .rcf .imgWrap img{
+
+   width: 100%;
+
+   height: 100%;
+
+   object-fit: cover;
+
+   display: block;
+
+ }
+
+ .rcf .cardTitle{
+
+   font-size: 22px;
+
+   font-weight: 900;
+
+   margin: 0;
+
+   letter-spacing: .1px;
+
+ }
+
+ .rcf .body{
+
+   font-size: 15px;
+
+   line-height: 1.4;
+
+   color: rgba(0,0,0,.78);
+
+   margin: 0;
+
+ }
+
+ /* Controls */
+
+ .rcf .controls{
+
+   display: flex;
+
+   align-items: center;
+
+   justify-content: center;
+
+   gap: 14px;
+
+   margin-top: 8px;
+
+ }
+
+ /* Dots */
+
+ .rcf .dotRow{
+
+   display: inline-flex;
+
+   gap: 8px;
+
+   flex-wrap: wrap;
+
+   justify-content: center;
+
+   align-items: center;
+
+   padding: 8px 12px;
+
+   background: rgba(255,255,255,.65);
+
+   border: 1px solid rgba(0,0,0,.08);
+
+   border-radius: 999px;
+
+   backdrop-filter: blur(6px);
+
+ }
+
+ .rcf .dot{
+
+   width: 10px;
+
+   height: 10px;
+
+   border-radius: 999px;
+
+   background: rgba(0,0,0,.18);
+
+   border: 0;
+
+   padding: 0;
+
+   box-shadow: none;
+
+   cursor: pointer;
+
+ }
+
+ .rcf .dot.active{
+
+   background: var(--accent);
+
+ }
+
+ /* Minimal chevron nav */
+
+ .rcf .navBtn{
+
+   appearance: none;
+
+   border: 0;
+
+   background: transparent;
+
+   cursor: pointer;
+
+   width: 44px;
+
+   height: 44px;
+
+   display: grid;
+
+   place-items: center;
+
+   border-radius: 10px;
+
+   transition: background .12s ease, transform .12s ease;
+
+ }
+
+ .rcf .navBtn:hover{
+
+   background: rgba(0,0,0,.04);
+
+   transform: translateY(-1px);
+
+ }
+
+ .rcf .navBtn:focus{
+
+   outline: none;
+
+   box-shadow: 0 0 0 4px rgba(37,187,100,.25);
+
+ }
+
+ .rcf .chev{
+
+   width: 18px;
+
+   height: 18px;
+
+   display: block;
+
+ }
+
+ .rcf .chev path{
+
+   stroke: var(--chev);
+
+   stroke-width: 2.8;
+
+   fill: none;
+
+   stroke-linecap: round;
+
+   stroke-linejoin: round;
+
+   transition: stroke .12s ease;
+
+ }
+
+ .rcf .navBtn:hover .chev path{
+
+   stroke: var(--chevHover);
+
+ }
+
+ /* Small screens */
+
+ @media (max-width: 520px){
+
+   .rcf{
+
+     --cardW: 290px;
+
+     --cardH: 290px;
+
+   }
+
+   .rcf .rail{ padding: 12px 0; }
+
+   .rcf .cardTitle{ font-size: 20px; }
+
+   .rcf .imgWrap{ height: 110px; }
+
+ }
+
+</style>
+
+<script>
+
+(function(){
+
+ /* =========================
+
+    EDIT THIS SECTION (CONFIG)
+
+    ========================= */
+
+ const CONFIG = {
+
+   completionTrigger: true,
+
+   openAtIndex: 0,
+
+   cards: [
+
+     {
+
+       title: "TEXT HERE",
+
+       body: "TEXT HERE",
+
+       imageUrl: "URL HERE(opens in a new tab)"
+
+     },
+
+     {
+
+       title: "TEXT HERE",
+
+       body: "TEXT HERE",
+
+       imageUrl: "URL HERE(opens in a new tab)"
+
+     },
+
+     {
+
+       title: "TEXT HERE",
+
+       body: "TEXT HERE",
+
+       imageUrl: "URL HERE(opens in a new tab)"
+
+     },
+
+     {
+
+       title: "TEXT HERE",
+
+       body: "TEXT HERE",
+
+       imageUrl: "https://plus.unsplash.com/premium_photo-1709048991290-1d36455a2895?fm=jpg&q=60&w=3000&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MXx8cGlja2xlYmFsbHxlbnwwfHwwfHx8MA%3D%3D(opens in a new tab)"
+
+     },
+
+     {
+
+       title: "TEXT HERE",
+
+       body: "TEXT HERE",
+
+       imageUrl: "URL HERE(opens in a new tab)"
+
+     }
+
+   ]
+
+ };
+
+ /* =========================
+
+    Internal logic (no edits)
+
+    ========================= */
+
+ const mount = document.getElementById("rise-coverflow");
+
+ if(!mount) return;
+
+ mount.className = "rcf";
+
+ const cards = Array.isArray(CONFIG.cards(opens in a new tab)) ? CONFIG.cards(opens in a new tab) : [];
+
+ const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
+
+ const svgLeft = `
+
+   <svg class="chev" viewBox="0 0 24 24" aria-hidden="true">
+
+     <path d="M14.5 5.5L8.5 12l6 6.5"></path>
+
+   </svg>`;
+
+ const svgRight = `
+
+   <svg class="chev" viewBox="0 0 24 24" aria-hidden="true">
+
+     <path d="M9.5 5.5L15.5 12l-6 6.5"></path>
+
+   </svg>`;
+
+ mount.innerHTML = `
+
+   <div class="stage">
+
+     <div class="viewport">
+
+       <div class="rail" role="region" aria-label="Card carousel" tabindex="0">
+
+         <div class="spacer" aria-hidden="true"></div>
+
+         ${cards.map(opens in a new tab)((c,i)=>`
+
+           <article class="card" data-i="${i}">
+
+             ${c.imageUrl && c.imageUrl.trim() ? `
+
+               <div class="imgWrap">
+
+                 <img src="${escAttr(c.imageUrl)}" alt="${escAttr(c.title || `Item ${i+1}`)}">
+
+               </div>
+
+             ` : ``}
+
+             <div>
+
+               <h3 class="cardTitle">${esc(c.title || `Item ${i+1}`)}</h3>
+
+               <p class="body">${esc(c.body || "")}</p>
+
+             </div>
+
+           </article>
+
+         `).join("")}
+
+         <div class="spacer" aria-hidden="true"></div>
+
+       </div>
+
+     </div>
+
+     <div class="controls" aria-label="Carousel controls">
+
+       <button type="button" class="navBtn btnPrev" aria-label="Previous">${svgLeft}</button>
+
+       <div class="dotRow" role="tablist" aria-label="Carousel positions">
+
+         ${cards.map(opens in a new tab)((_,i)=>`<button type="button" class="dot" data-dot="${i}" aria-label="Go to item ${i+1}"></button>`).join("")}
+
+       </div>
+
+       <button type="button" class="navBtn btnNext" aria-label="Next">${svgRight}</button>
+
+     </div>
+
+   </div>
+
+ `;
+
+ const rail = mount.querySelector(".rail");
+
+ const cardEls = Array.from(mount.querySelectorAll(".card"));
+
+ const prevBtn = mount.querySelector(".btnPrev");
+
+ const nextBtn = mount.querySelector(".btnNext");
+
+ const dots = Array.from(mount.querySelectorAll(".dot"));
+
+ let activeIndex = clamp(Number(CONFIG.openAtIndex || 0), 0, Math.max(0, cardEls.length - 1));
+
+ let viewed = new Set();
+
+ function scrollToIndex(i){
+
+   const idx = clamp(i, 0, cardEls.length - 1);
+
+   const el = cardEls[idx];
+
+   if(!el) return;
+
+   el.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+
+ }
+
+ function setActive(idx){
+
+   activeIndex = idx;
+
+   cardEls.forEach((el,i)=> el.classList.toggle("active", i === idx));
+
+   dots.forEach((d,i)=> d.classList.toggle("active", i === idx));
+
+   viewed.add(idx);
+
+   maybeComplete();
+
+ }
+
+ function getClosestIndex(){
+
+   const r = rail.getBoundingClientRect();
+
+   const centerX = r.left + r.width / 2;
+
+   let best = 0, bestDist = Infinity;
+
+   cardEls.forEach((el,i)=>{
+
+     const b = el.getBoundingClientRect();
+
+     const x = b.left + b.width / 2;
+
+     const dist = Math.abs(centerX - x);
+
+     if(dist < bestDist){ bestDist = dist; best = i; }
+
+   });
+
+   return best;
+
+ }
+
+ let raf = null;
+
+ rail.addEventListener("scroll", ()=>{
+
+   if(raf) cancelAnimationFrame(raf);
+
+   raf = requestAnimationFrame(()=> setActive(getClosestIndex()));
+
+ }, { passive:true });
+
+ prevBtn.addEventListener("click", ()=> scrollToIndex(activeIndex - 1));
+
+ nextBtn.addEventListener("click", ()=> scrollToIndex(activeIndex + 1));
+
+ dots.forEach(d=>{
+
+   d.addEventListener("click", ()=> scrollToIndex(Number(d.getAttribute("data-dot"))));
+
+ });
+
+ rail.addEventListener("keydown", (e)=>{
+
+   if(e.key === "ArrowLeft"){ e.preventDefault(); scrollToIndex(activeIndex - 1); }
+
+   if(e.key === "ArrowRight"){ e.preventDefault(); scrollToIndex(activeIndex + 1); }
+
+ });
+
+ requestAnimationFrame(()=>{
+
+   scrollToIndex(activeIndex);
+
+   setTimeout(()=> setActive(getClosestIndex()), 220);
+
+ });
+
+ function maybeComplete(){
+
+   if(!CONFIG.completionTrigger) return;
+
+   if(viewed.size !== cardEls.length) return;
+
+   if(window.__rcf_completed) return;
+
+   window.__rcf_completed = true;
+
+   try{ window.parent.postMessage({ type: "complete" }, "*"); }catch(_){}
+
+ }
+
+ function esc(s){
+
+   return String(s ?? "")
+
+     .replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;")
+
+     .replaceAll('"',"&quot;").replaceAll("'","&#039;");
+
+ }
+
+ function escAttr(s){ return esc(s); }
+
+})();
+
+</script>
